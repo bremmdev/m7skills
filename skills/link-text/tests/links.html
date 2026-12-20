@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>Link text test page</title>
+<!--
+  One example of every check in scripts/links.js, and links that are fine. data-expect lists the checks each link
+  should get, space-separated; empty means Clear. data-name, where present, is the name Chromium computes.
+  tests/check.mjs compares both with the scan.
+  Destinations are made up and unique, except where a check is about destinations.
+-->
+<style>
+  .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border-width: 0; }
+  .sr-inline { clip-path: inset(50%); white-space: nowrap; }
+  .icon-next::before { content: "\e900"; font-family: serif; }
+  [role=link] { color: blue; text-decoration: underline; cursor: pointer; }
+  a[onclick] { cursor: pointer; }
+</style>
+</head>
+<body>
+<header>
+  <a href="/" data-expect=""><img src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" alt="Voorbeeldverzekeraar, homepage" width="20" height="20"></a>
+  <nav aria-label="Hoofdmenu">
+    <a href="/zoeken" aria-label="Zoeken" data-expect=""><svg aria-hidden="true" width="16" height="16"><circle cx="8" cy="8" r="6"/></svg></a>
+    <a href="/contact" data-expect="same-destination-different-names">Contact</a>
+  </nav>
+</header>
+<main>
+  <h1>Link text test page</h1>
+
+  <h2>Fine</h2>
+  <p><a href="/voorwaarden/aanvullend" data-expect="">Polisvoorwaarden aanvullende verzekering</a></p>
+  <p><a href="/voorwaarden/basis" data-expect="">
+    Lees meer
+    <span class="sr-only">over de basisverzekering</span>
+  </a></p>
+  <article>
+    <h3 id="card-tand">Tandartsverzekering</h3>
+    <a href="/tand" id="card-tand-link" aria-labelledby="card-tand-link card-tand" data-expect="">Lees verder</a>
+  </article>
+  <p><a href="/docs/polis-2026.pdf" data-expect="">Polisblad 2026 (pdf, 2 MB)</a></p>
+  <p><a href="https://example.org/ziekenhuis" target="_blank" data-expect="">Ziekenhuis zoeken <span class="sr-only">(opent in nieuw venster)</span></a></p>
+  <p><span lang="en"><a href="/en/info" data-expect="vague">Learn more</a></span></p>
+
+  <h2>Vague and the same</h2>
+  <p>Over de fysiotherapie. <a href="/fysio" data-expect="vague same-name-different-destination">Lees meer</a></p>
+  <p>Over de brillen. <a href="/brillen" data-expect="vague same-name-different-destination">Lees meer</a></p>
+  <p><a href="/english" data-expect="vague foreign-language">Read more</a></p>
+  <p><a href="/kraamzorg" aria-describedby="desc-kraam" data-expect="vague describedby-context">Details</a> <span id="desc-kraam">Kraamzorg na de bevalling</span></p>
+  <p><a href="/tarieven" data-expect="vague hidden-text-not-in-name">Bekijk meer<span style="display:none"> tarieven</span></a></p>
+
+  <h2>Names</h2>
+  <p><a href="/polis-a" aria-label="Polisvoorwaarden" data-expect="label-not-in-name">Lees meer</a></p>
+  <p><a href="/polis-b" aria-label="Polisvoorwaarden: lees meer" data-expect="visible-not-first">Lees meer</a></p>
+  <p><a href="/glued" data-expect="missing-space">Bekijk<span class="sr-inline">de vergoedingen</span></a></p>
+  <p><a href="/block-glued" data-expect="missing-space-other-browsers">Lees verder<span class="sr-only">over de vergoedingen</span></a></p>
+  <p><a href="/home-logo" data-expect="alt-describes-image"><img src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" alt="Logo Voorbeeldverzekeraar" width="20" height="20"></a></p>
+  <p><a href="/foto" data-expect="no-name"><img src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" width="20" height="20"></a></p>
+  <p><a href="https://www.voorbeeld.nl/voorwaarden" data-expect="url-as-name">https://www.voorbeeld.nl/voorwaarden</a></p>
+  <p><a href="/help" title="Hulp en contact" data-expect="name-from-title"><svg aria-hidden="true" width="16" height="16"><rect width="16" height="16"/></svg></a></p>
+  <p><a href="/polis-c" data-expect="filler-words">Klik hier om de polisvoorwaarden te bekijken</a></p>
+  <p><a href="/nieuws" data-expect="symbols">Alle nieuwsberichten »</a></p>
+  <p><a href="/stap-2" class="icon-next" data-expect="symbols">Volgende stap</a></p>
+  <p><a href="/card" data-expect="long-name"><strong>Zorgverzekering 2027</strong> Alles over de nieuwe premies, de vergoedingen die veranderen en hoe je voor 1 januari overstapt naar een andere polis</a></p>
+
+  <h2>aria-labelledby</h2>
+  <article>
+    <h3 id="card-title">Brillen en lenzen</h3>
+    <a href="/brillen-lenzen" id="card-1" aria-labelledby="card-1 card-title" data-expect="labelledby-duplicate-id same-name-different-destination">Lees verder</a>
+  </article>
+  <article>
+    <h3 id="card-title">Alternatieve zorg</h3>
+    <a href="/alternatief" id="card-2" aria-labelledby="card-2 card-title" data-expect="labelledby-duplicate-id same-name-different-destination">Lees verder</a>
+  </article>
+  <p><a href="/missing" aria-labelledby="does-not-exist" data-expect="labelledby-missing-id vague">Bekijk details</a></p>
+
+  <h2>Files and windows</h2>
+  <p><a href="/docs/voorwaarden.pdf" data-expect="file-not-said">Voorwaarden aanvullende verzekering</a></p>
+  <p><a href="/export" download data-expect="file-not-said">Declaratieoverzicht</a></p>
+  <p><a href="https://example.org/vergelijker" target="_blank" data-expect="new-window-not-said">Premies vergelijken</a></p>
+  <p><a href="https://example.org/zorgkaart" target="_blank" aria-describedby="new-window" data-expect="said-only-in-description">Zorgkaart</a> <span id="new-window" hidden>Opent in nieuw venster</span></p>
+
+  <h2>Side by side and destinations</h2>
+  <div class="card">
+    <a href="/vergelijk" data-expect="adjacent-same-destination"><img src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" alt="Vergelijk zorgverzekeringen" width="20" height="20"></a>
+    <a href="/vergelijk" data-expect="">Vergelijk zorgverzekeringen</a>
+  </div>
+  <p><a href="/contact" data-expect="same-destination-different-names">Neem contact op</a></p>
+
+  <h2>Spaces</h2>
+  <!-- data-name is the name Chromium 153 computes. Only pure inline elements are joined without a space. -->
+  <p><a href="/s1" data-expect="" data-name="Zorg kosten">Zorg<span style="display:inline-block">kosten</span></a></p>
+  <p><a href="/s2" data-expect="" data-name="Nota declareren"><span><span>Nota</span></span><span> </span><span>declareren</span></a></p>
+  <p><a href="/s3" data-expect="" data-name="Externe bron Externe link"><span>Externe bron</span><svg aria-label="Externe link" width="8" height="8"></svg></a></p>
+  <p><a href="/s4" data-expect="" data-name="Eerste regel tweede regel">Eerste regel<br>tweede regel</a></p>
+  <p><a href="/s5" data-expect="" data-name="Brillenlenzen"><span>Brillen</span><span>lenzen</span></a></p>
+  <p><a href="/s6" style="display:flex" data-expect="" data-name="Kraamzorg thuis"><span>Kraamzorg</span><span>thuis</span></a></p>
+
+  <h2>Not links</h2>
+  <p><a href="#" data-expect="link-as-button">Toon filters</a></p>
+  <p><a href="javascript:void(0)" data-expect="link-as-button">Wis alles</a></p>
+  <p><a href="/print" role="button" data-expect="link-as-button">Afdrukken</a></p>
+  <p><a onclick="void 0" data-expect="anchor-without-href">Inloggen</a></p>
+  <p><span role="link" data-expect="not-focusable">Mijn declaraties</span></p>
+  <p><a href="#main-content" data-expect="">Ga naar inhoud</a></p>
+</main>
+<footer>
+  <a href="/privacy" data-expect="">Privacyverklaring</a>
+</footer>
+</body>
+</html>

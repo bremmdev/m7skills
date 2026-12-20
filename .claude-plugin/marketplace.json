@@ -15,6 +15,7 @@
       "skills": [
         "./skills/announcer",
         "./skills/forced-colors",
+        "./skills/link-text",
         "./skills/screen-reader-modes"
       ]
     }
