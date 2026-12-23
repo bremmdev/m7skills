@@ -14,6 +14,7 @@
       "strict": false,
       "skills": [
         "./skills/announcer",
+        "./skills/design-nudges",
         "./skills/forced-colors",
         "./skills/link-text",
         "./skills/screen-reader-modes"
