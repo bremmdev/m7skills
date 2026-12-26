@@ -11,6 +11,7 @@ Accessibility skills for coding agents. Each skill is a folder with a `SKILL.md`
 | [`design-nudges`](skills/design-nudges/SKILL.md) | Reviews a screenshot or mockup of a design, with its goal when you have one. Gives at most seven points: what's visible, who could get stuck and what it costs them, and a question that makes the designer rethink. Marks each as a barrier or a nudge, and leaves out what an image can't show. Suggests fixes, or writes a message to the designer, when you ask. |
 | [`forced-colors`](skills/forced-colors/SKILL.md) | Reviews and fixes a web UI for forced colors (Windows contrast themes). Takes screenshots in normal, forced-dark and forced-light modes, finds controls and states that disappear or merge, fixes them with system colors following Fluent UI and Spectrum conventions, and writes a before/after HTML report. |
 | [`screen-reader-modes`](skills/screen-reader-modes/SKILL.md) | Finds what puts screen readers into focus, forms or application mode. Lists every role, native control, focusable element and key handler in a codebase, predicts per screen reader (JAWS, NVDA, Narrator, Orca; VoiceOver and TalkBack have no modes) what happens when focus lands there, presses each widget's keys in a browser, and decides per component whether the switch is needed, needless, missing or broken. Writes a report and a screenshot map of the modes. |
+| [`skip-links`](skills/skip-links/SKILL.md) | Tests skip links by pressing Tab and Enter in a browser: does the link become visible, does its target exist, and where does the focus go next. Finds pages without one, links that stay hidden or sit under a sticky header, scripts that only scroll, long blocks such as filters that deserve their own skip link, and too many skip links. Keeps WCAG failures apart from preferences, and fixes the shared layout and each template. Works on a codebase or on a live URL. |
 
 ## Install
 
@@ -60,6 +61,8 @@ Keep the whole folder: `SKILL.md` links to the `references/`, `scripts/` and `as
 `link-text` runs its inventory with Node, and scans rendered pages with Node and Playwright or Puppeteer in Chromium. Without them it runs `links.js` through the browser tools your agent has, or reviews the code alone and says in its report that the browser check is missing. See [`testing.md`](skills/link-text/references/testing.md).
 
 `screen-reader-modes` runs its inventory with Node, and maps the modes of rendered pages with Node and Playwright or Puppeteer. Without them it runs `modes.js` through the browser tools your agent has, or predicts from the inventory and says in its report that the browser check is missing. See [`testing.md`](skills/screen-reader-modes/references/testing.md).
+
+`skip-links` runs its inventory with Node, and presses the keys with Node and Playwright or Puppeteer in Chromium. Without them it uses a browser tool that sends real keys, or reviews the code alone and says so in its report. See [`testing.md`](skills/skip-links/references/testing.md).
 
 ## Adding a skill
 
