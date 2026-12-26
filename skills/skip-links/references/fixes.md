@@ -58,7 +58,8 @@ Before a long block, a plain visible link is enough:
 | `covered` | A higher `z-index`, in the right stacking context |
 | `target-missing`, `duplicate-id` | One element per page with the id. Add a test (below) |
 | `focus-not-moved` | Remove the click handler and let the browser follow the link. For smooth scrolling: `scroll-behavior: smooth` in CSS, inside `@media (prefers-reduced-motion: no-preference)` |
-| `not-first`, `in-landmark` | Move the link: right after `<body>`, or right after the cookie banner |
+| `not-first` | Move the link: right after `<body>`, or right after the cookie banner |
+| `in-nav` | Take the `nav` away from around the link |
 | `target-covered`, `next-covered`, `indicator-cut-off` | `scroll-margin-top` on the target, or `scroll-padding-top` on `html` for every jump on the page |
 | `target-no-indicator` | Give the target the site's focus style. Look for `outline: none` on `main` or `[tabindex="-1"]` |
 | `target-without-focus` | `tabindex="-1"` on a small target, a heading |

@@ -27,7 +27,7 @@ What each finding of `check-skip-links.mjs` means, and how to judge it. **Failur
 | `indicator-cut-off` | Advice | The browser scrolls the target to the top edge, so the top of the outline is outside the window |
 | `target-without-focus` | Advice | It works, but nothing shows where you are. See Preferences |
 | `only-focus-visible` | Advice | The link is hidden when a script or assistive technology moves the focus after a mouse click. No difference for people who press Tab |
-| `in-landmark` | Advice | GOV.UK says not to put the skip link in a `nav` or the header |
+| `in-nav` | Advice | A landmark around only the skip link adds noise for screen reader users, and nothing asks for it. W3C's own accessibility site does it, so it's no more than advice |
 | `vague-text` | Advice | "Skip" or "Skip navigation" names what you leave, not where you go |
 | `skips-little` | Advice | It saves less than two stops, while it's a stop itself. Judge it over all pages: on another page the same link can save twenty |
 | `many-skip-links` | Advice | More than two. W3C says [too many is counterproductive](https://www.w3.org/WAI/people-use-web/tools-techniques/navigation/) and gives no number |
@@ -42,6 +42,7 @@ Say in the report that these are preferences.
 - **`:focus`, not `:focus-visible`, to reveal the link.** GOV.UK, USWDS and NL Design System use `:focus`.
 - **After the cookie banner.** GOV.UK puts the skip link right after it. The Scottish Government puts it before. Both are fine; anything else before it isn't.
 - **Hidden until focus, or always visible.** W3C allows both and prefers always visible (G1). For a skip link before a block such as filters, always visible helps more people: with voice control you can only name what you see, and on a phone it saves scrolling.
+- **Directly in `body`, before the header.** GOV.UK does this. A [2022 report](https://github.com/alphagov/govuk-design-system/issues/2131) says that with the skip link inside `header`, VoiceOver's shortcut to the start of the page doesn't move the focus. NL Design System [recommends the `header`](https://www.nldesignsystem.nl/wcag/2.4.1/), so people who jump between landmarks don't miss it. Both are fine: never report a skip link in the `header` as a problem. Being the first stop matters more.
 - **"Not inside a landmark"** is a warning some automated tools give for skip links. GOV.UK says it doesn't apply to them. Dismiss it.
 
 ## What only you can judge

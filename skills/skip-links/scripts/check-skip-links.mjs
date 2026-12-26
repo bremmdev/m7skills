@@ -163,7 +163,7 @@ async function checkPage(spec, viewport) {
     if (link.look.seen === "none") add(link.look.by ? "covered" : "hidden-on-focus", FAILURE, name, `Tab reaches it and nobody sees it: ${link.look.why}`);
     if (link.look.seen === "part") add("partly-covered", ADVICE, name, link.look.why);
     if (link.look.seen === "all" && link.byScript?.seen === "none") add("only-focus-visible", ADVICE, name, "Visible with Tab, but not when a script or assistive technology moves the focus after a mouse click");
-    if (["header", "banner", "nav", "navigation"].includes(link.landmark) && target?.main) add("in-landmark", ADVICE, name, `It's inside a ${link.landmark}`);
+    if (["nav", "navigation"].includes(link.landmark) && target?.main) add("in-nav", ADVICE, name, `It's inside a nav`);
     if (new RegExp(await page.evaluate("SKIP_LINKS.VAGUE.source"), "i").test(name)) add("vague-text", ADVICE, name, "The text doesn't say where the link goes");
     if (!next) continue;
     if (link.href === null) { add("not-a-link", LEAD, name, "A button or script link: this check can't tell where it should go. Test it by hand"); continue; }
