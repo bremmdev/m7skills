@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="nl">
+<head><meta charset="utf-8"><title>Testpagina begrijpelijke taal</title><style>.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}</style></head>
+<body>
+<nav><p>Indien u navigeert, dient u derhalve deze navigatietekst te negeren, mits de scan werkt.</p></nav>
+<main>
+<h1>Testpagina</h1>
+<!-- data-expect: every signal the passage should get, once per kind. Empty: none. The texts are made up. -->
+<section data-expect="double-negative formal-word long-sentence long-word noun-style stacked-conditions" data-rank="first"><h2>Moeilijk: de reisverzekering</h2>
+<p>Aanspraak op restitutie van de annuleringskosten bestaat uitsluitend indien de annulering het rechtstreekse gevolg is van een onvoorziene, acute en medisch objectiveerbare aandoening van de verzekerde of een familielid in de eerste of tweede graad, mits deze na het afsluiten van de verzekering is ontstaan en binnen drie werkdagen na vaststelling door de verzekerde is gemeld. Bij het uitblijven van tijdige melding is het niet ongebruikelijk dat de vergoeding vervalt.</p></section>
+<!-- "annuleringskosten" is a lead: the next sentence explains it, so the agent dismisses it -->
+<section data-expect="long-word" data-rank="after"><h2>Makkelijk: de reisverzekering</h2>
+<p>Word jij of een familielid plotseling ziek en kan je daardoor niet op reis? Dan krijg je de annuleringskosten terug. Dat zijn de kosten die je betaalt als je de reis afzegt.</p>
+<p>Dit zijn de voorwaarden:</p><ul><li>Meld de ziekte binnen 3 werkdagen nadat een arts die heeft vastgesteld.</li><li>De ziekte is begonnen nadat je de verzekering afsloot.</li></ul>
+<p>Meld je de ziekte later? Dan krijg je misschien minder geld terug, of niets.</p></section>
+<section data-expect=""><h2>Vals alarm: plaatsnamen</h2><ul><li>Regio Noord: Appingedam, Delfzijl, Winschoten, Veendam, Stadskanaal, Hoogezand, Leek, Zuidhorn, Bedum, Winsum, Uithuizen, Loppersum, Haren, Assen, Roden, Norg, Vries, Zuidlaren, Gieten, Borger, Emmen, Coevorden</li></ul></section>
+<section data-expect=""><h2>Vals alarm: afkortingen met een punt</h2><p>Neem iets mee te eten, bijv. Een appel of een boterham. Bel dhr. Jansen of mevr. De Vries. Zij helpen je verder.</p></section>
+<section data-expect="passive"><h2>Lijdend</h2><p>Je aanvraag wordt binnen twee weken beoordeeld. Daarna hoor je van ons.</p></section>
+<section data-expect=""><h2>Niet lijdend</h2><p>Het wordt morgen warm. De bedragen worden hoger. Dat merk je in je portemonnee.</p></section>
+<section data-expect="formal-word"><h2>Formele woorden</h2><p>Wij verstrekken u tevens een nieuwe pas. U dient te betalen bij de balie.</p></section>
+<section data-expect="long-sentence"><h2>Net te lang</h2><p>Je gaat eerst naar de balie en dan loop je door naar de kamer waar je een kop thee krijgt van een vriendelijke man.</p></section>
+<section data-expect=""><h2>Precies goed</h2><p>Je gaat eerst naar de balie en dan loop je door naar de kamer waar je een kop thee krijgt.</p></section>
+<section data-expect="formal-word"><h2>Dichtgeklapt</h2><details><summary>Meer</summary><p>Wij sturen u tevens een brief. Die komt met de post.</p></details></section>
+<section data-expect=""><h2>Verborgen en geen lopende tekst</h2><p>Deze zin is gewoon goed te lezen<span class="sr"> indien gij derhalve luistert</span>. Hij is kort en duidelijk.</p><p style="display:none">Indien gij derhalve zoekt.</p><p><a href="#">Indien u derhalve verder wenst te lezen over dit onderwerp</a></p><button>Indien u derhalve akkoord gaat, klik hier</button></section>
+<section data-expect="formal-word" lang="nl"><h2>Beide in één alinea</h2><p>Thans is het <em>rustig</em> op straat.<br>Morgen is er weer markt op het plein.</p></section>
+<section data-expect=""><h2>Regels met een harde afbreking</h2><p>Openingstijden van het loket in het stadhuis<br>Je kan elke werkdag langskomen tussen negen en vijf uur<br>Bel gerust als je eerst iets wil vragen</p></section>
+<section data-expect=""><h2>Vals alarm: gezondheid</h2><p>Zo wordt je gezondheid beter. Dan worden de geneesmiddelen goedkoper.</p></section>
+<section data-expect="formal-word passive"><h2>Andere vormen van een formeel woord</h2><p>Je verzekering wordt beëindigd. Daarna krijg je onze nota’s niet meer.</p></section>
+<section data-expect="formal-word"><h2>Formele uitdrukking</h2><p>Kom je in aanmerking voor deze zorg? Dan bellen wij je op.</p></section>
+<section data-expect=""><h2>Vals alarm: gewone woorden</h2><p>Meld elke wijziging op tijd. Je gegevens moeten voldoen aan de voorwaarden. Je bent bescheiden over je uiterlijk. Je krijgt maximaal tien euro. Welke dag past jou?</p></section>
+<section data-expect="formal-word"><h2>Verleden tijd van formele woorden</h2><p>Wij beëindigden je polis. Daarna retourneerde je de pas.</p></section>
+<section data-expect=""><h2>Vals alarm: nuttig</h2><p>Deze tip is nuttig. Heb je een verzoek? Bel ons dan.</p></section>
+<section data-expect=""><h2>Link als blok</h2><p>Je krijgt niets als de arts niet voldoet aan de <a href="#" style="display:flex">eisen voor deze zorg</a>. Ook moet je verzekerd zijn.</p></section>
+<section data-expect=""><h2>Begrip met uitleg</h2><p>Dan betaal je eerst het <span><button aria-expanded="false" aria-controls="uitleg">eigen risico</button><span id="uitleg" hidden>Dit is het bedrag dat je zelf betaalt. Daarna betalen wij.</span></span> van dit jaar. De rest betalen wij voor je.</p></section>
+<section><h2>Opvultekst</h2><p>Pellentesque habitant morbi tristique senectus et netus et malesuada fames ac turpis egestas. Vestibulum tortor quam, feugiat vitae, ultricies eget, tempor sit amet, ante. Donec eu libero sit amet quam egestas semper. Aenean ultricies mi vitae est. Mauris placerat eleifend leo. Quisque sit amet est et sapien ullamcorper pharetra.</p></section>
+<section><h2>Français</h2><p lang="fr">Nous vous prions de bien vouloir remplir ce formulaire avant la fin du mois prochain.</p></section>
+<p><a href="/polis.pdf">Polis</a></p>
+</main></body></html>

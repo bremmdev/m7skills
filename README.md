@@ -12,6 +12,7 @@ Accessibility skills for coding agents. Each skill is a folder with a `SKILL.md`
 | [`forced-colors`](skills/forced-colors/SKILL.md) | Reviews and fixes a web UI for forced colors (Windows contrast themes). Takes screenshots in normal, forced-dark and forced-light modes, finds controls and states that disappear or merge, fixes them with system colors following Fluent UI and Spectrum conventions, and writes a before/after HTML report. |
 | [`screen-reader-modes`](skills/screen-reader-modes/SKILL.md) | Finds what puts screen readers into focus, forms or application mode. Lists every role, native control, focusable element and key handler in a codebase, predicts per screen reader (JAWS, NVDA, Narrator, Orca; VoiceOver and TalkBack have no modes) what happens when focus lands there, presses each widget's keys in a browser, and decides per component whether the switch is needed, needless, missing or broken. Writes a report and a screenshot map of the modes. |
 | [`skip-links`](skills/skip-links/SKILL.md) | Tests skip links by pressing Tab and Enter in a browser: does the link become visible, does its target exist, and where does the focus go next. Finds pages without one, links that stay hidden or sit under a sticky header, scripts that only scroll, long blocks such as filters that deserve their own skip link, and too many skip links. Keeps WCAG failures apart from preferences, and fixes the shared layout and each template. Works on a codebase or on a live URL. |
+| [`plain-language`](skills/plain-language/SKILL.md) | Finds texts on a site or in a codebase that are probably too hard for their readers. Ranks the running text in Dutch and English by signals such as long sentences, stacked conditions and formal words, then reads the hardest ones and says why, for a named audience. Suggests an easier text, with the site's own explanations first, and lists what an expert has to check. Never gives a score or a level such as B1. |
 
 ## Install
 
@@ -63,6 +64,8 @@ Keep the whole folder: `SKILL.md` links to the `references/`, `scripts/` and `as
 `screen-reader-modes` runs its inventory with Node, and maps the modes of rendered pages with Node and Playwright or Puppeteer. Without them it runs `modes.js` through the browser tools your agent has, or predicts from the inventory and says in its report that the browser check is missing. See [`testing.md`](skills/screen-reader-modes/references/testing.md).
 
 `skip-links` runs its inventory with Node, and presses the keys with Node and Playwright or Puppeteer in Chromium. Without them it uses a browser tool that sends real keys, or reviews the code alone and says so in its report. See [`testing.md`](skills/skip-links/references/testing.md).
+
+`plain-language` ranks the texts of rendered pages with Node and Playwright or Puppeteer in Chromium. Without them it runs `texts.js` through the browser tools your agent has, or reads the texts in the code and says in its report that the pages weren't checked. See [`testing.md`](skills/plain-language/references/testing.md).
 
 ## Adding a skill
 
