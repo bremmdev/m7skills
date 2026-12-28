@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Plain language test page</title></head>
+<body>
+<main>
+<h1>Test page</h1>
+<!-- data-expect: every signal the passage should get, once per kind. Empty: none. The texts are made up. -->
+<section data-expect="formal-word long-sentence noun-style passive stacked-conditions" data-rank="first"><h2>Hard: travel insurance</h2>
+<p>Reimbursement of cancellation charges shall be payable solely in the event that the cancellation is the direct consequence of an unforeseen, acute and medically verifiable condition of the insured or a relative in the first or second degree, provided that such condition arose subsequent to the commencement of the policy and was reported within three working days of diagnosis.</p></section>
+<section data-expect="" data-rank="after"><h2>Easy: travel insurance</h2>
+<p>Did you or a family member suddenly get ill, so you can't travel? Then we pay your cancellation costs. Those are the costs you pay when you call off your trip.</p>
+<ul><li>Tell us within 3 working days after a doctor finds out what is wrong.</li><li>The illness started after you bought the insurance.</li></ul></section>
+<section data-expect=""><h2>False alarm: place names</h2><ul><li>North region: Alnwick, Morpeth, Hexham, Blyth, Ashington, Cramlington, Berwick, Amble, Rothbury, Wooler, Corbridge, Haltwhistle, Prudhoe, Ponteland, Bedlington, Seahouses, Bamburgh, Bellingham, Otterburn, Allendale, Haydon, Whitley, Tynemouth, Shields, Wallsend, Jarrow, Hebburn</li></ul></section>
+<section data-expect=""><h2>False alarm: dots</h2><p>Bring food, e.g. An apple or some bread. Ask for Dr. Jones or Mrs. Smith. They can help you.</p></section>
+<section data-expect="passive"><h2>Passive</h2><p>Your form will be checked within two weeks. After that we call you.</p></section>
+<section data-expect="formal-word"><h2>Formal words</h2><p>We utilise your address in order to send you a card. You can change it at any time.</p></section>
+<section data-expect="double-negative"><h2>Double negative</h2><p>It is not uncommon for a card to arrive late. Please wait one week.</p></section>
+<section data-expect="long-sentence"><h2>Just too long</h2><p>First you go to the desk and then you walk on to the room at the end where you get a cup of tea from a kind man.</p></section>
+<section data-expect=""><h2>Just right</h2><p>First you go to the desk and then you walk on to the room at the end where you get a cup of tea.</p></section>
+<section data-expect="formal-word" lang="nl"><h2>Dutch on an English page</h2><p>Wij sturen u tevens een brief met de post. Die krijgt u voor het eind van de week.</p></section>
+<h2>Summary</h2><p>This page has short texts and long texts.</p>
+<section data-expect="formal-word"><h2>Other forms of formal words</h2><p>This card facilitates your visit. We obtained it for you.</p></section>
+<section data-expect="formal-word"><h2>Formal verbs and phrases</h2><p>We notified your bank. You must comply with the rules prior to your visit.</p></section>
+<section data-expect=""><h2>False alarm: everyday words</h2><p>Complete the form to get a parking permit. We look forward to the contest. The food was outstanding. Do you have an issue? Call us on behalf of your mother.</p></section>
+</main></body></html>
