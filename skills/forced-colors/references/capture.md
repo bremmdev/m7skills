@@ -53,6 +53,18 @@ capture.mjs uses Playwright when it finds it, otherwise Puppeteer (`"driver": "p
 - **Shot**: `name` (file name, unique), `url` (defaults to the plan's), `selector` (clip to this element plus `padding`, default 16; without it, the viewport), `actions`, `settle` (ms, default 300), `scanRoot` (scan scope; defaults to `selector`), `scan: false` to skip the scan. The element is scrolled into view when it has to be, and the viewport grows when the element is taller; that resizes the page, so give the plan a taller `viewport` if a resize changes the state you want to show. An element wider than the viewport is an error.
 - **`group`**: shots of the *same element in different states*. Two shots in a group that differ in normal mode but are pixel-identical in a forced mode are flagged `states-merge`. Only group shots with the same size and position; focus and hover shots usually go in their own groups.
 - **Actions**: `{ "click" | "hover" | "focus" | "check": selector }`, `{ "press": "Tab" }`, `{ "waitFor": selector }`, `{ "wait": ms }`, `{ "eval": "js" }`. Use `press: "Tab"` for keyboard focus: `:focus-visible` needs it.
+- **Opened menus, popovers and dialogs**: open them with actions, and leave `selector` out so the shot shows what may cover them. `viewport` applies to the whole plan, so use a second plan for a menu that only exists at a narrow width, and run it with its own output folder:
+
+  ```json
+  {
+    "url": "http://localhost:3000/",
+    "viewport": { "width": 800, "height": 768 },
+    "shots": [
+      { "name": "more-closed" },
+      { "name": "more-open", "actions": [{ "click": "#toggle-menu" }] }
+    ]
+  }
+  ```
 - **`modes`** (optional): defaults to `normal` (light), `forced-dark`, `forced-light`. Each mode: `name`, `forcedColors` (`"active"`/`"none"`), `colorScheme`, optional `initScript` (runs before page scripts) and `actions` (run before every shot). For an app theme switched by a class or attribute instead of `prefers-color-scheme`, add a mode such as `{ "name": "normal-dark", "forcedColors": "none", "colorScheme": "dark", "initScript": "localStorage.setItem('theme','dark')" }` or an `eval` action that sets the attribute. Forced output should not depend on the app theme; capture forced modes with each app theme when there's doubt.
 - **`browser`** (optional): `{ "channel": "msedge" }` or `{ "executablePath": "…" }`.
 

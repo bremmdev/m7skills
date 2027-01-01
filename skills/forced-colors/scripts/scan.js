@@ -173,6 +173,23 @@ function forcedColorsScan(rootSelector) {
     if (cs.backgroundImage.includes("url(") && hasOwnText(el)) {
       add("url-background", "low", el, "text over a url() background image: it gets a backplate, check the image still makes sense");
     }
+
+    // 9. Links and buttons that something else is painted over, such as the items of an opened menu.
+    // Only what's in the viewport can be tested. Runs on every element that isn't opted out.
+    if (el.matches("a[href], button, [role=menuitem], [role=option], [role=button]") && el.textContent.trim()) {
+      const r = el.getBoundingClientRect();
+      const x = r.left + r.width / 2;
+      const y = r.top + r.height / 2;
+      const inView = x >= 0 && y >= 0 && x < innerWidth && y < innerHeight;
+      const hit = inView && r.width > 4 && r.height > 4 && opacity > 0 && cs.pointerEvents !== "none" ? document.elementFromPoint(x, y) : null;
+      if (hit && !el.contains(hit) && !hit.contains(el)) {
+        // Something taken out of the flow (an opened menu, a dialog, a sticky bar) usually lies over the page on purpose.
+        let overlay = false;
+        for (let n = hit; n && !n.contains(el); n = n.parentElement) overlay ||= ["absolute", "fixed", "sticky"].includes(getComputedStyle(n).position);
+        if (overlay) add("covered-control", "info", el, `${describe(hit)}, which is positioned over the page, covers it; normal for an opened menu or dialog`);
+        else add("covered-control", "high", el, `${describe(hit)} lies over it; a gap unless it's covered in the normal screenshot too`);
+      }
+    }
   }
 
   const seen = new Set();
