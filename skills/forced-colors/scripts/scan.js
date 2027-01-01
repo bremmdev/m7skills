@@ -182,10 +182,12 @@ function forcedColorsScan(rootSelector) {
       const y = r.top + r.height / 2;
       const inView = x >= 0 && y >= 0 && x < innerWidth && y < innerHeight;
       const hit = inView && r.width > 4 && r.height > 4 && opacity > 0 && cs.pointerEvents !== "none" ? document.elementFromPoint(x, y) : null;
-      const dialog = hit?.closest("dialog, [role=dialog], [role=alertdialog], [aria-modal=true]");
-      // An opened dialog is meant to cover the page; an opened menu may be too, so the normal screenshot decides.
-      if (hit && !el.contains(hit) && !hit.contains(el) && !(dialog && !dialog.contains(el))) {
-        add("covered-control", "high", el, `${describe(hit)} lies over it; a gap only if it isn't covered in the normal screenshot`);
+      if (hit && !el.contains(hit) && !hit.contains(el)) {
+        // Something taken out of the flow (an opened menu, a dialog, a sticky bar) usually lies over the page on purpose.
+        let overlay = false;
+        for (let n = hit; n && !n.contains(el); n = n.parentElement) overlay ||= ["absolute", "fixed", "sticky"].includes(getComputedStyle(n).position);
+        if (overlay) add("covered-control", "info", el, `${describe(hit)}, which is positioned over the page, covers it; normal for an opened menu or dialog`);
+        else add("covered-control", "high", el, `${describe(hit)} lies over it; a gap unless it's covered in the normal screenshot too`);
       }
     }
   }
