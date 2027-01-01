@@ -54,7 +54,11 @@ function launchAttempts(browser = {}) {
   return [{}, { channel: "chrome" }, { channel: "msedge" }];
 }
 
+const viewportOf = (plan) => plan.viewport ?? { width: 1024, height: 768 };
+
 // Both drivers expose the same small surface: newPage(mode) returns a page with the actions below.
+// A screenshot's clip is in viewport coordinates and must lie inside the viewport: capturing beyond it
+// (Playwright's fullPage, Puppeteer's captureBeyondViewport) makes Chromium drop the forced colors emulation.
 async function playwrightDriver(plan) {
   const mod = await importFirst(["playwright", "playwright-core", "@playwright/test"]);
   const chromium = mod && (mod.chromium ?? mod.default?.chromium);
@@ -65,7 +69,7 @@ async function playwrightDriver(plan) {
     close: () => browser.close(),
     async newPage(mode) {
       const context = await browser.newContext({
-        viewport: plan.viewport ?? { width: 1024, height: 768 },
+        viewport: viewportOf(plan),
         deviceScaleFactor: plan.deviceScaleFactor ?? 2,
         forcedColors: mode.forcedColors ?? "none",
         colorScheme: mode.colorScheme ?? "light",
@@ -85,6 +89,7 @@ async function playwrightDriver(plan) {
         press: (key) => page.keyboard.press(key),
         wait: (ms) => page.waitForTimeout(ms),
         evaluate: (fn, arg) => page.evaluate(fn, arg),
+        resize: (size) => page.setViewportSize(size),
         screenshot: (options) => page.screenshot({ ...options, animations: "disabled", caret: "hide" }),
         close: () => context.close(),
       };
@@ -106,8 +111,8 @@ async function puppeteerDriver(plan) {
     async newPage(mode) {
       const context = await browser.createBrowserContext();
       const page = await context.newPage();
-      const viewport = plan.viewport ?? { width: 1024, height: 768 };
-      await page.setViewport({ ...viewport, deviceScaleFactor: plan.deviceScaleFactor ?? 2 });
+      const resize = (size) => page.setViewport({ ...size, deviceScaleFactor: plan.deviceScaleFactor ?? 2 });
+      await resize(viewportOf(plan));
       await page.setBypassCSP(true);
       // page.emulateMediaFeatures rejects forced-colors, so emulate through CDP.
       const cdp = await page.createCDPSession();
@@ -129,11 +134,14 @@ async function puppeteerDriver(plan) {
         press: (key) => page.keyboard.press(key),
         wait: sleep,
         evaluate: (fn, arg) => page.evaluate(fn, arg),
-        async screenshot(options) {
+        resize,
+        async screenshot({ path: file, clip }) {
           // Puppeteer has no animations option: stop transitions and hide the caret.
           await page.addStyleTag({ content: "*,*::before,*::after{transition:none!important;animation:none!important;caret-color:transparent!important}" });
-          const { path: file, clip, fullPage } = options;
-          const buffer = await page.screenshot({ path: file, ...(clip ? { clip, captureBeyondViewport: true } : { fullPage: !!fullPage }) });
+          // Without captureBeyondViewport, Puppeteer still counts the clip from the top of the document.
+          const scroll = clip && (await page.evaluate(() => ({ x: window.scrollX, y: window.scrollY })));
+          const inDocument = clip && { ...clip, x: clip.x + scroll.x, y: clip.y + scroll.y };
+          const buffer = await page.screenshot({ path: file, captureBeyondViewport: false, ...(clip ? { clip: inDocument } : {}) });
           return Buffer.from(buffer);
         },
         close: () => context.close(),
@@ -165,17 +173,54 @@ async function runActions(page, actions = []) {
   }
 }
 
-// Clip in document coordinates, with padding so outlines and focus rings are included.
-async function clipFor(page, selector, padding) {
-  await page.waitFor(selector);
+// The element's box plus padding (so outlines and focus rings are included), in viewport coordinates.
+async function boxOf(page, selector, padding) {
   const box = await page.evaluate((s) => {
     const r = document.querySelector(s).getBoundingClientRect();
-    return { x: r.left + window.scrollX, y: r.top + window.scrollY, width: r.width, height: r.height };
+    return { left: r.left, top: r.top, right: r.right, bottom: r.bottom, width: window.innerWidth, height: window.innerHeight };
   }, selector);
-  if (!box.width || !box.height) throw new Error(`${selector} has no size`);
-  const x = Math.max(0, Math.floor(box.x - padding));
-  const y = Math.max(0, Math.floor(box.y - padding));
-  return { x, y, width: Math.ceil(box.x + box.width + padding) - x, height: Math.ceil(box.y + box.height + padding) - y };
+  if (box.right <= box.left || box.bottom <= box.top) throw new Error(`${selector} has no size`);
+  return {
+    left: Math.floor(box.left - padding),
+    top: Math.floor(box.top - padding),
+    right: Math.ceil(box.right + padding),
+    bottom: Math.ceil(box.bottom + padding),
+    viewport: { width: box.width, height: box.height },
+  };
+}
+
+// Bring the element inside the viewport and return the clip for it. An element that already fits is left
+// where it is. Otherwise the page scrolls, and the viewport grows first when the element is too tall for it.
+async function clipFor(page, selector, padding, viewport, lastAction) {
+  await page.waitFor(selector);
+  let box = await boxOf(page, selector, padding);
+  const outside = (b) => b.top < 0 || b.left < 0 || b.bottom > b.viewport.height || b.right > b.viewport.width;
+  if (outside(box)) {
+    const height = box.bottom - box.top;
+    if (height > viewport.height) await page.resize({ ...viewport, height });
+    await page.evaluate((s) => document.querySelector(s).scrollIntoView({ block: "center", inline: "center", behavior: "instant" }), selector);
+    // The mouse stays put while the page moves under it, so point at the element again.
+    if (lastAction?.hover) await page.hover(lastAction.hover);
+    await page.wait(200);
+    box = await boxOf(page, selector, padding);
+  }
+  const x = Math.max(0, box.left);
+  const y = Math.max(0, box.top);
+  const clip = { x, y, width: Math.min(box.viewport.width, box.right) - x, height: Math.min(box.viewport.height, box.bottom) - y };
+  // Padding may fall off the edge of the page; the element itself may not.
+  const cut = box.left + padding < -1 || box.top + padding < -1 || box.right - padding > box.viewport.width + 1 || box.bottom - padding > box.viewport.height + 1;
+  if (clip.width <= 0 || clip.height <= 0 || cut) throw new Error(`${selector} doesn't fit in the viewport; set a larger "viewport" in the plan`);
+  return clip;
+}
+
+// Runs in the page. The media query keeps matching after Chromium drops the emulation, so test a real color.
+function colorsAreForced() {
+  const probe = document.createElement("i");
+  probe.style.cssText = "position:fixed;color:rgb(1,2,3)!important;transition:none!important";
+  document.documentElement.append(probe);
+  const color = getComputedStyle(probe).color;
+  probe.remove();
+  return color !== "rgb(1, 2, 3)";
 }
 
 const plan = JSON.parse(await fs.readFile(planPath, "utf8"));
@@ -201,14 +246,19 @@ try {
     for (const shot of plan.shots) {
       const entry = { name: shot.name, group: shot.group ?? null, mode: mode.name };
       try {
+        await page.resize(viewportOf(plan));
         await page.goto(shot.url ?? plan.url);
         if (plan.waitFor) await page.waitFor(plan.waitFor);
-        await runActions(page, [...(mode.actions ?? []), ...(shot.actions ?? [])]);
+        const actions = [...(mode.actions ?? []), ...(shot.actions ?? [])];
+        await runActions(page, actions);
         await page.wait(shot.settle ?? plan.settle ?? 300);
         const file = path.join(outDir, mode.name, `${shot.name}.png`);
         const options = { path: file };
-        if (shot.selector) Object.assign(options, { fullPage: true, clip: await clipFor(page, shot.selector, shot.padding ?? 16) });
+        if (shot.selector) options.clip = await clipFor(page, shot.selector, shot.padding ?? 16, viewportOf(plan), actions.at(-1));
         await page.screenshot(options);
+        if (mode.forcedColors === "active" && !(await page.evaluate(colorsAreForced))) {
+          throw new Error("The browser dropped the forced colors emulation, so this screenshot shows normal colors");
+        }
         entry.file = path.relative(outRoot, file).split(path.sep).join("/");
         if (mode.forcedColors === "active" && shot.scan !== false) {
           entry.scan = await page.evaluate(
