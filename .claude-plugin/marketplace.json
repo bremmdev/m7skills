@@ -18,6 +18,7 @@
         "./skills/forced-colors",
         "./skills/link-text",
         "./skills/plain-language",
+        "./skills/reflow",
         "./skills/screen-reader-modes",
         "./skills/skip-links"
       ]
