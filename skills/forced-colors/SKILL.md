@@ -38,17 +38,21 @@ For a question rather than a review ("how should a selected tab look in high con
 
 Name what's in scope (a component, a page, a whole library) and list every element whose drawing depends on color, with every state it has: rest, hover, focus-visible, pressed, selected / checked / on / current / expanded, indeterminate, disabled, read-only, invalid, loading and progress values (empty, partial, full), plus each app theme and size that changes how it's drawn. Group the states of one element: those groups are what must stay distinct.
 
-**Done when** every element × state is listed with how to reach it (a URL, or actions from a URL), and states that must look different are grouped.
+**Always include what opens.** List every menu, "More" button, popover, dialog, listbox, disclosure and date picker in scope, with its opened state. Search for `aria-expanded`, `aria-haspopup`, `aria-controls`, `popover`, `<dialog>`, `<details>` and `<select>`, and for click handlers that show something. Look at a narrow width too (about 800 and 320 pixels): some menus only exist there.
+
+**Done when** every element × state is listed with how to reach it (a URL, or actions from a URL), states that must look different are grouped, and everything that opens has an opened state in the list, at a width where it exists.
 
 ### 2. Route and plan
 
 Read `capture.md`. Find how the UI runs, pick the strongest capture route, and write the plan: one shot per element × state. Capture a single shot in all modes first.
 
-**Done when** the plan covers the whole inventory and you've looked at that first forced-dark screenshot and confirmed it shows the forced palette (near-black background), not normal mode.
+**Done when** the plan covers the whole inventory, with a shot of everything that opens in its opened state, and you've looked at that first forced-dark screenshot and confirmed it shows the forced palette (near-black background), not normal mode.
 
 ### 3. Before
 
 Capture everything with the label `before` and build the report. Look at every forced screenshot yourself, next to its normal one: most gaps (a dim icon, a faint focus ring, a selected tab that's only bold) are not flagged. View a screenshot by reading the PNG with a tool that shows you images, or by opening the report in a browser tool and taking a screenshot of it. Also run the static search patterns from `gaps.md` over the styles in scope.
+
+For every opened shot, check that each item you see in normal mode is also there in both forced modes, and that nothing else covers it.
 
 **Done when** every shot × mode has been viewed.
 
@@ -56,7 +60,7 @@ Capture everything with the label `before` and build the report. Look at every f
 
 Read `mechanics.md` and `gaps.md`. For every element × state decide: fine, or one or more gaps. For each gap record the element and state, the modes it occurs in, what the user sees, the cause, the severity and the screenshot that shows it. Every flag and every scan suspect that isn't `info` either becomes a gap or is dismissed with a reason.
 
-**Done when** every shot has a verdict, and no flag or suspect is left unexplained.
+**Done when** every shot has a verdict, everything that opens has a verdict for its opened state (or a written reason why it couldn't be opened), and no flag or suspect is left unexplained.
 
 ### 5. Fix
 
